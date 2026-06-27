@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"mydisk-service/internal/config"
 	"mydisk-service/internal/domain/models"
 	"os"
 	"sync"
@@ -47,7 +48,7 @@ func (s *Storage) SaveUser(user models.User) error {
 
 	data.Users = append(data.Users, user)
 
-	userID := "internal/storage/files/" + user.ID.String()
+	userID := config.UsersFilesPath + user.ID.String()
 	if err := os.MkdirAll(userID, 0755); err != nil {
 		log.Println("dir create failed:", err)
 		return err

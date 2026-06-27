@@ -2,16 +2,21 @@ package main
 
 import (
 	"log"
+	"mydisk-service/internal/config"
 	"mydisk-service/internal/handlers"
 	"mydisk-service/internal/storage"
 	"net/http"
 )
 
 func main() {
-	storage := storage.NewStorage("data/users.json")
-	userHandler := handlers.NewUserHandler(storage)
+	userStorage := storage.NewStorage(config.UsersDataFile)
+	userHandler := handlers.NewUserHandler(userStorage)
+
+	fileStorage := storage.NewFileStorage(config.UsersFilesPath)
+	fileHandler := handlers.NewFileHandler(fileStorage)
 
 	http.HandleFunc("POST /users", userHandler.CreateUser)
+	http.HandleFunc("POST /upload", fileHandler.UploadFile)
 
 	log.Println("Server running on :8080")
 	if err := http.ListenAndServe(":8080", nil); err != nil {
