@@ -5,7 +5,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/google/uuid"
 )
@@ -27,7 +26,7 @@ func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName string
 		return "", fmt.Errorf("failed to create user dir: %w", err)
 	}
 
-	filePath, err := s.generateUniqueName(userDir, fileName)
+	filePath, err := GenerateUniqueName(userDir, fileName)
 	if err != nil {
 		return "", fmt.Errorf("failed to create unique name: %w", err)
 	}
@@ -43,24 +42,4 @@ func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName string
 	}
 
 	return filePath, nil
-}
-
-func (s *FileStorage) generateUniqueName(userDir, fileName string) (string, error) {
-	filePath := filepath.Join(userDir, fileName)
-
-	if _, err := os.Stat(filePath); os.IsNotExist(err) {
-		return filePath, nil
-	}
-
-	ext := filepath.Ext(fileName)
-	nameWOext := strings.TrimSuffix(fileName, ext)
-
-	for i := 1; ; i++ {
-		newFileName := fmt.Sprintf("%s(%d)%s", nameWOext, i, ext)
-		newPath := filepath.Join(userDir, newFileName)
-
-		if _, err := os.Stat(newPath); os.IsNotExist(err) {
-			return newPath, nil
-		}
-	}
 }

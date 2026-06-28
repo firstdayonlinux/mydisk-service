@@ -15,6 +15,10 @@ func main() {
 	fileStorage := storage.NewFileStorage(config.UsersFilesPath)
 	fileHandler := handlers.NewFileHandler(fileStorage)
 
+	dirStorage := storage.NewDirStorage(config.UsersFilesPath)
+	dirHandler := handlers.NewDirHandler(dirStorage)
+
+	http.HandleFunc("POST /newdir", dirHandler.CreateNewDir)
 	http.HandleFunc("POST /users", userHandler.CreateUser)
 	http.HandleFunc("POST /upload", fileHandler.UploadFile)
 
