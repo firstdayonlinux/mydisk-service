@@ -69,6 +69,24 @@ func (s *Storage) GetAllUsers() ([]models.User, error) {
 	return data.Users, nil
 }
 
+func (s *Storage) GetUserByID(id uuid.UUID) (models.User, error) {
+	s.mtx.RLock()
+	defer s.mtx.RUnlock()
+
+	var data UsersData
+	if err := s.readFile(&data); err != nil {
+		return models.User{}, err
+	}
+
+	for _, user := range data.Users {
+		if user.ID == id {
+			return user, nil
+		}
+	}
+
+	return models.User{}, fmt.Errorf("user not found")
+}
+
 func (s *Storage) readFile(data interface{}) error {
 	file, err := os.OpenFile(s.filePath, os.O_RDONLY|os.O_CREATE, 0644)
 	if err != nil {

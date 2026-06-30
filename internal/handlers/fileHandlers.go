@@ -12,11 +12,13 @@ import (
 
 type FileHandler struct {
 	fileStorage *storage.FileStorage
+	userStorage *storage.Storage
 }
 
-func NewFileHandler(fileStorage *storage.FileStorage) *FileHandler {
+func NewFileHandler(fileStorage *storage.FileStorage, userStorage *storage.Storage) *FileHandler {
 	return &FileHandler{
 		fileStorage: fileStorage,
+		userStorage: userStorage,
 	}
 }
 
@@ -48,13 +50,31 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.ParseMultipartForm(10 << 20)
+	user, err := h.userStorage.GetUserByID(userID)
+	if err != nil {
+		http.Error(w, "user not found", http.StatusNotFound)
+		return
+	}
+	r.ParseMultipartForm(150 << 20)
 
 	file, header, err := r.FormFile("file")
 	if err != nil {
 		http.Error(w, "query file not found", http.StatusBadRequest)
 	}
 	defer file.Close()
+
+	var fileMaxSize int64
+	if user.Group == "premium" {
+		fileMaxSize = 105 * 1024 * 1024
+	} else {
+		fileMaxSize = 55 * 1024 * 1024
+	}
+
+	if header.Size > fileMaxSize {
+		http.Error(w, fmt.Sprintf("file too large to upload, max size: %d mb",
+			fileMaxSize/(1024*1024)), http.StatusRequestEntityTooLarge)
+		return
+	}
 
 	filepath, err := h.fileStorage.SaveFile(userID, file, header.Filename, path)
 	if err != nil {

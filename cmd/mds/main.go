@@ -13,7 +13,7 @@ func main() {
 	userHandler := handlers.NewUserHandler(userStorage)
 
 	fileStorage := storage.NewFileStorage(config.UsersFilesPath)
-	fileHandler := handlers.NewFileHandler(fileStorage)
+	fileHandler := handlers.NewFileHandler(fileStorage, userStorage)
 
 	dirStorage := storage.NewDirStorage(config.UsersFilesPath)
 	dirHandler := handlers.NewDirHandler(dirStorage)
