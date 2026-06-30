@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"mydisk-service/internal/storage"
 	"net/http"
+	"path/filepath"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -35,6 +37,17 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	path := r.URL.Query().Get("path")
+	if strings.TrimSpace(path) == "" {
+		path = "/"
+	}
+
+	cleanPath := filepath.Clean(path)
+	if strings.Contains(cleanPath, "..") {
+		http.Error(w, "invalid path", http.StatusBadRequest)
+		return
+	}
+
 	r.ParseMultipartForm(10 << 20)
 
 	file, header, err := r.FormFile("file")
@@ -43,7 +56,7 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	filepath, err := h.fileStorage.SaveFile(userID, file, header.Filename)
+	filepath, err := h.fileStorage.SaveFile(userID, file, header.Filename, path)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

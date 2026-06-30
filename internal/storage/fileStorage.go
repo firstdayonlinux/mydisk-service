@@ -20,18 +20,18 @@ func NewFileStorage(basePath string) *FileStorage {
 	}
 }
 
-func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName string) (string, error) {
-	userDir := filepath.Join(s.basePath, userID.String())
+func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName, filePath string) (string, error) {
+	userDir := filepath.Join(s.basePath, userID.String(), filePath)
 	if err := os.MkdirAll(userDir, 0755); err != nil {
 		return "", fmt.Errorf("failed to create user dir: %w", err)
 	}
 
-	filePath, err := GenerateUniqueName(userDir, fileName)
+	fullFilePath, err := GenerateUniqueName(userDir, fileName)
 	if err != nil {
 		return "", fmt.Errorf("failed to create unique name: %w", err)
 	}
 
-	newFile, err := os.Create(filePath)
+	newFile, err := os.Create(fullFilePath)
 	if err != nil {
 		return "", fmt.Errorf("failed to open file: %w", err)
 	}
@@ -41,5 +41,5 @@ func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName string
 		return "", fmt.Errorf("failed to save file: %w", err)
 	}
 
-	return filePath, nil
+	return fullFilePath, nil
 }
