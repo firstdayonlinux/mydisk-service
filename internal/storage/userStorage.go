@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 	"mydisk-service/internal/config"
-	"mydisk-service/internal/domain/models"
+	"mydisk-service/internal/models"
 	"os"
 	"sync"
 

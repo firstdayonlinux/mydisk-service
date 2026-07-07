@@ -2,23 +2,23 @@ package handlers
 
 import (
 	"fmt"
+	"mydisk-service/internal/middleware"
+	"mydisk-service/internal/repository"
 	"mydisk-service/internal/storage"
 	"net/http"
 	"path/filepath"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 type FileHandler struct {
-	fileStorage *storage.FileStorage
-	userStorage *storage.Storage
+	fileStorage    *storage.FileStorage
+	userRepository *repository.UserRepository
 }
 
-func NewFileHandler(fileStorage *storage.FileStorage, userStorage *storage.Storage) *FileHandler {
+func NewFileHandler(fileStorage *storage.FileStorage, userRepository *repository.UserRepository) *FileHandler {
 	return &FileHandler{
-		fileStorage: fileStorage,
-		userStorage: userStorage,
+		fileStorage:    fileStorage,
+		userRepository: userRepository,
 	}
 }
 
@@ -28,13 +28,8 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userIDStr := r.URL.Query().Get("id")
-	if userIDStr == "" {
-		http.Error(w, "id is required", http.StatusBadRequest)
-		return
-	}
-	userID, err := uuid.Parse(userIDStr)
-	if err != nil {
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
 		http.Error(w, "invalid id", http.StatusBadRequest)
 		return
 	}
@@ -50,7 +45,7 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.userStorage.GetUserByID(userID)
+	user, err := h.userRepository.GetUserByID(userID)
 	if err != nil {
 		http.Error(w, "user not found", http.StatusNotFound)
 		return

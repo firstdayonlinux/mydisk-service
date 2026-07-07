@@ -2,11 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"mydisk-service/internal/middleware"
 	"mydisk-service/internal/storage"
 	"net/http"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 type CreateDirRequest struct {
@@ -36,10 +35,9 @@ func (h *DirHandler) CreateNewDir(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userdIDStr := r.URL.Query().Get("id")
-	userID, err := uuid.Parse(userdIDStr)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		http.Error(w, "invalid id", http.StatusBadRequest)
 		return
 	}
 

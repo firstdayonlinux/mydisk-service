@@ -2,11 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"mydisk-service/internal/middleware"
 	"mydisk-service/internal/storage"
 	"net/http"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 type TreeHandler struct {
@@ -18,15 +17,10 @@ func NewTreeHandler(storage *storage.TreeStorage) *TreeHandler {
 }
 
 func (h *TreeHandler) GetUserTree(w http.ResponseWriter, r *http.Request) {
-	userIDStr := r.URL.Query().Get("id")
-	if strings.TrimSpace(userIDStr) == "" {
-		http.Error(w, "id must be not nil", http.StatusBadRequest)
-		return
-	}
 
-	userID, err := uuid.Parse(userIDStr)
-	if err != nil {
-		http.Error(w, "invalid id", http.StatusBadRequest)
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		http.Error(w, "user not auth", http.StatusInternalServerError)
 		return
 	}
 
