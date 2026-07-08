@@ -7,6 +7,7 @@ import (
 	"mydisk-service/internal/models"
 	"mydisk-service/internal/repository"
 
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -56,4 +57,25 @@ func (s *AuthService) LoginUser(req models.LoginRequest) (*models.UserResponse, 
 		PasswordHash: user.PasswordHash,
 		CreatedAt:    user.CreatedAt,
 	}, nil
+}
+
+func (s *AuthService) ChangePassword(userID uuid.UUID, oldPassword, newPassword string) error {
+	hash, err := s.userRepo.GetPasswordHash(userID)
+	if err != nil {
+		return err
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(oldPassword)); err != nil {
+		return err
+	}
+
+	newHashPass, err := bcrypt.GenerateFromPassword([]byte(newPassword), 10)
+	if err != nil {
+		return err
+	}
+
+	if err := s.userRepo.UpdatePassword(userID, string(newHashPass)); err != nil {
+		return err
+	}
+	return nil
 }

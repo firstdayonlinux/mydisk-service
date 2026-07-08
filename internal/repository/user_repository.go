@@ -125,3 +125,47 @@ func (r *UserRepository) UserExists(email string) (bool, error) {
 
 	return exists, nil
 }
+
+func (r *UserRepository) UpdatePassword(id uuid.UUID, newPassword string) error {
+
+	sqlString := `
+	UPDATE users 
+	SET password_hash = $1, 
+	updated_at = NOW() 
+	WHERE id = $2`
+
+	tx, err := r.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	result, err := r.db.Exec(sqlString, newPassword, id)
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if rows == 0 {
+		return err
+	}
+
+	tx.Commit()
+
+	return nil
+}
+
+func (r *UserRepository) GetPasswordHash(id uuid.UUID) (string, error) {
+	var passHash string
+
+	sqlString := `
+	SELECT password_hash
+	FROM users
+	WHERE id = $1
+	`
+
+	row := r.db.QueryRow(sqlString, id)
+	if err := row.Scan(&passHash); err != nil {
+		return "failed to scan hash", err
+	}
+	return passHash, nil
+}

@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"mydisk-service/internal/lib/jwt"
+	"mydisk-service/internal/middleware"
 	"mydisk-service/internal/models"
 	"net/http"
 	"strings"
@@ -88,4 +89,41 @@ func (h *UserHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
+}
+
+func (h *UserHandler) ChangeUserPassword(w http.ResponseWriter, r *http.Request) {
+
+	var req models.ChangePasswordRequest
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "method must be POST", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		http.Error(w, "user not auth", http.StatusInternalServerError)
+		return
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if strings.TrimSpace(req.NewPassword) == "" {
+		http.Error(w, "All filed are requierd", http.StatusBadRequest)
+		return
+	}
+
+	if len(req.NewPassword) < 6 {
+		http.Error(w, "Password must be at least 6 characters", http.StatusBadRequest)
+	}
+
+	if err := h.authService.ChangePassword(userID, req.OldPassword, req.NewPassword); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
 }

@@ -37,3 +37,8 @@ type LoginResponse struct {
 	Token string        `json:"token"`
 	User  *UserResponse `json:"user"`
 }
+
+type ChangePasswordRequest struct {
+	OldPassword string `json:"old_password"`
+	NewPassword string `json:"new_password"`
+}

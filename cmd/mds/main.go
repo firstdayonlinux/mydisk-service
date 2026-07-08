@@ -44,7 +44,7 @@ func main() {
 	http.HandleFunc("GET /tree", middleware.AuthMiddleware(http.HandlerFunc(treeHandler.GetUserTree)).ServeHTTP)
 	http.HandleFunc("POST /newdir", middleware.AuthMiddleware(http.HandlerFunc(dirHandler.CreateNewDir)).ServeHTTP)
 	http.HandleFunc("POST /upload", middleware.AuthMiddleware(http.HandlerFunc(fileHandler.UploadFile)).ServeHTTP)
-
+	http.HandleFunc("POST /passchange", middleware.AuthMiddleware(http.HandlerFunc(userHandler.ChangeUserPassword)).ServeHTTP)
 	log.Println("Server running on :8080")
 	if err := http.ListenAndServe(":8080", nil); err != nil {
 		log.Fatal("failed to start server", err)
