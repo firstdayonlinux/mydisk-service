@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"mydisk-service/internal/auth"
+	"mydisk-service/internal/service"
 )
 
 type UserHandler struct {
-	authService *auth.AuthService
+	authService *service.AuthService
 }
 
-func NewUserHandler(authService *auth.AuthService) *UserHandler {
+func NewUserHandler(authService *service.AuthService) *UserHandler {
 	return &UserHandler{
 		authService: authService,
 	}

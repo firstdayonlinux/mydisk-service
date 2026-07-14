@@ -43,3 +43,7 @@ func (s *FileStorage) SaveFile(userID uuid.UUID, file io.Reader, fileName, fileP
 
 	return fullFilePath, nil
 }
+
+func (s *FileStorage) GetFilePath(userID uuid.UUID, filePath string) string {
+	return filepath.Join(s.basePath, userID.String(), filePath)
+}
