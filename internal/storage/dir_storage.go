@@ -18,7 +18,6 @@ func NewDirStorage(basePath string) *DirStorage {
 }
 
 func (s *DirStorage) CreateDir(userID uuid.UUID, dirPath, dirName string) (string, error) {
-	// fullDirPath := filepath.Join(s.basePath, userID.String(), dirPath, dirName)
 	userDir := filepath.Join(s.basePath, userID.String(), dirPath)
 
 	fullDirPath, err := GenerateUniqueName(userDir, dirName)

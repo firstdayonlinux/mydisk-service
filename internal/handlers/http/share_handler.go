@@ -34,22 +34,18 @@ func NewShareHandler(
 	}
 }
 
-// CreateShareHandler - создание ссылки на файл
-// POST /api/files/{file_id}/share
 func (h *ShareHandler) CreateShareHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Получаем userID из контекста
 	userID, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// Получаем file_id из URL
 	pathParts := strings.Split(r.URL.Path, "/")
 	if len(pathParts) < 4 {
 		http.Error(w, "Invalid URL", http.StatusBadRequest)
@@ -63,14 +59,11 @@ func (h *ShareHandler) CreateShareHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// Парсим тело запроса
 	var req models.ShareRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		// Если тело пустое - используем значения по умолчанию
-		req.Expires = 7 // 7 дней по умолчанию
+		req.Expires = 7
 	}
 
-	// Валидация
 	if req.Expires < 0 {
 		http.Error(w, "expires must be >= 0", http.StatusBadRequest)
 		return
@@ -91,7 +84,6 @@ func (h *ShareHandler) CreateShareHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// Возвращаем ответ
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]interface{}{
@@ -100,28 +92,24 @@ func (h *ShareHandler) CreateShareHandler(w http.ResponseWriter, r *http.Request
 	})
 }
 
-// DownloadByTokenHandler - скачивание файла по ссылке
-// GET /share/{token}
 func (h *ShareHandler) DownloadByTokenHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Получаем token из URL
 	pathParts := strings.Split(r.URL.Path, "/")
 	if len(pathParts) < 3 {
 		http.Error(w, "Invalid URL", http.StatusBadRequest)
 		return
 	}
 
-	token := pathParts[2] // share/{token}
+	token := pathParts[2]
 	if token == "" {
 		http.Error(w, "Token is required", http.StatusBadRequest)
 		return
 	}
 
-	// Получаем информацию о ссылке
 	share, err := h.shareService.GetShareByToken(token)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
@@ -136,14 +124,12 @@ func (h *ShareHandler) DownloadByTokenHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	// Получаем информацию о файле
 	file, err := h.fileRepo.GetFileByID(share.FileID)
 	if err != nil {
 		http.Error(w, "File not found", http.StatusNotFound)
 		return
 	}
 
-	// Проверяем, что файл существует на диске
 	fileInfo, err := os.Stat(file.Path)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -154,7 +140,6 @@ func (h *ShareHandler) DownloadByTokenHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	// Открываем файл
 	fileHandle, err := os.Open(file.Path)
 	if err != nil {
 		http.Error(w, "Failed to open file", http.StatusInternalServerError)
@@ -162,44 +147,37 @@ func (h *ShareHandler) DownloadByTokenHandler(w http.ResponseWriter, r *http.Req
 	}
 	defer fileHandle.Close()
 
-	// Устанавливаем заголовки для скачивания
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", file.Name))
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.FormatInt(fileInfo.Size(), 10))
 
-	// Отдаем файл
 	http.ServeContent(w, r, file.Name, fileInfo.ModTime(), fileHandle)
 }
 
-// DeleteShareHandler - отзыв ссылки
-// DELETE /api/shares/{token}
 func (h *ShareHandler) DeleteShareHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Получаем userID из контекста
 	userID, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// Получаем token из URL
 	pathParts := strings.Split(r.URL.Path, "/")
 	if len(pathParts) < 4 {
 		http.Error(w, "Invalid URL", http.StatusBadRequest)
 		return
 	}
 
-	token := pathParts[3] // api/shares/{token}
+	token := pathParts[3]
 	if token == "" {
 		http.Error(w, "Token is required", http.StatusBadRequest)
 		return
 	}
 
-	// Вызываем сервис
 	err := h.shareService.DeleteShare(userID, token)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
@@ -214,40 +192,34 @@ func (h *ShareHandler) DeleteShareHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// Возвращаем успех
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// GetSharesByFileIDHandler - получение списка ссылок для файла
-// GET /api/files/{file_id}/shares
 func (h *ShareHandler) GetSharesByFileIDHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Получаем userID из контекста
 	userID, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// Получаем file_id из URL
 	pathParts := strings.Split(r.URL.Path, "/")
 	if len(pathParts) < 4 {
 		http.Error(w, "Invalid URL", http.StatusBadRequest)
 		return
 	}
 
-	fileIDStr := pathParts[3] // files/{file_id}/shares
+	fileIDStr := pathParts[3]
 	fileID, err := uuid.Parse(fileIDStr)
 	if err != nil {
 		http.Error(w, "Invalid file ID", http.StatusBadRequest)
 		return
 	}
 
-	// Вызываем сервис
 	shares, err := h.shareService.GetSharesByFileID(userID, fileID)
 	if err != nil {
 		if strings.Contains(err.Error(), "file not found") {
@@ -262,7 +234,6 @@ func (h *ShareHandler) GetSharesByFileIDHandler(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	// Возвращаем ответ
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]interface{}{

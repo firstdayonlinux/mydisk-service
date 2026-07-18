@@ -4,7 +4,7 @@ import (
 	"log"
 	"mydisk-service/internal/config"
 	"mydisk-service/internal/database"
-	"mydisk-service/internal/handlers"
+	handlers "mydisk-service/internal/handlers/http"
 	"mydisk-service/internal/middleware"
 	"mydisk-service/internal/repository"
 	"mydisk-service/internal/service"
