@@ -1,0 +1,21 @@
+{
+  "users": [
+    {
+      "ID": "8fdf35ae-dbde-4b44-bafa-cff8f79c9b88",
+      "Email": "myemail3@gmail.com"
+    },
+    {
+      "ID": "12b38958-50fe-4b68-bce3-d10b77e54452",
+      "Email": "myemail@gmail.com"
+    },
+    {
+      "ID": "2bbdce8e-bd29-4aa4-b088-7023418f98a3",
+      "Email": "myemail4@gmail.com"
+    },
+    {
+      "ID": "1a93b918-793c-4b35-8e00-1eacff24ba01",
+      "Email": "myemail5@gmail.com",
+      "Group": "premium"
+    }
+  ]
+}
